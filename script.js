@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
   const DOWNLOAD_LINKS = {
-    windows: "https://github.com/DarkMC3381/project-lumi/releases/download/1.0/Project.Lumi.exe",
-    android: "https://github.com/DarkMC3381/project-lumi/releases/download/1.0/Project.Lumi.apk"
+    windows: "https://github.com/DarkMC3381/project-lumi/releases/download/Release/Project.Lumi.exe",
+    android: "https://github.com/DarkMC3381/project-lumi/releases/download/Release/Project.Lumi.apk"
   };
 
   Object.entries(DOWNLOAD_LINKS).forEach(([buttonId, url]) => {
