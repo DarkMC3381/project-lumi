@@ -1,28 +1,16 @@
-const DOWNLOADS = {
-    android: {
-      url: 'downloadable_content/Project Lumi.apk',
-      filename: 'Project Lumi.apk'
-    },
-    windows: {
-      url: 'downloadable_content/Project Lumi.exe',
-      filename: 'Project Lumi.exe'
-    }
+document.addEventListener("DOMContentLoaded", () => {
+  const DOWNLOAD_LINKS = {
+    windows: "https://github.com/DarkMC3381/project-lumi/releases/download/1.0/Project.Lumi.exe",
+    android: "https://github.com/DarkMC3381/project-lumi/releases/download/1.0/Project.Lumi.apk"
   };
 
-  function triggerFileDownload(url, filename) {
-    const link = document.createElement('a');
-    link.href = encodeURI(url);
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  }
+  Object.entries(DOWNLOAD_LINKS).forEach(([buttonId, url]) => {
+    const button = document.getElementById(buttonId);
+    if (!button || !url) return;
 
-  Object.entries(DOWNLOADS).forEach(([id, file]) => {
-    const btn = document.getElementById(id);
-    if (!btn) return;
-    btn.addEventListener('click', (event) => {
+    button.addEventListener("click", (event) => {
       event.preventDefault();
-      triggerFileDownload(file.url, file.filename);
+      window.open(url, "_blank", "noopener,noreferrer");
     });
   });
+});
