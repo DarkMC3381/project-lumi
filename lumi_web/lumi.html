@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lumi</title>
+  <link rel="icon" href="./favicon.png" />
+  <link rel="stylesheet" href="lumi.css" />
+</head>
+<body class="pixel-dark">
+  <section id="setupScreen" class="setup-screen" hidden>
+    <div class="setup-ambient" aria-hidden="true"></div>
+    <div class="setup-card" id="setupCard">
+      <div class="setup-progress" id="setupProgress">
+        <span class="step-dot active"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+      </div>
+
+      <div id="setupStepContent" class="setup-step-content"></div>
+
+      <div id="setupErrorBanner" class="setup-error" hidden></div>
+
+      <div class="setup-actions" id="setupActions">
+        <button id="btnSetupBack" class="modal-btn secondary anim-btn" type="button" hidden>Back</button>
+        <button id="btnSetupContinue" class="modal-btn primary anim-btn" type="button">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <header class="app-bar">
+    <div class="app-bar-left">
+      <button id="btnMenu" class="icon-btn anim-btn" type="button" aria-label="Open chat history">☰</button>
+      <div class="app-title">Lumi</div>
+    </div>
+    <button id="btnNewChat" class="new-chat-btn anim-btn" type="button">+ New</button>
+  </header>
+
+  <main id="chat" class="chat-area"></main>
+
+  <div id="drawerBackdrop" class="backdrop" hidden></div>
+
+  <aside id="chatDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-title">Chats</div>
+      <div id="drawerUsername" class="drawer-user">Me</div>
+    </div>
+    <div id="chatList" class="chat-list"></div>
+    <div class="drawer-footer">
+      <button id="btnOpenSettings" class="drawer-settings-btn anim-btn" type="button">Settings</button>
+    </div>
+  </aside>
+  <div id="actionBackdrop" class="backdrop" hidden></div>
+
+  <div id="actionSheet" class="action-sheet" hidden>
+    <div id="actionLabel" class="action-label">Options</div>
+    <button id="btnActionEditTitle" class="action-btn anim-btn" type="button">Rename chat</button>
+    <button id="btnActionDelete" class="action-btn danger anim-btn" type="button">Delete</button>
+  </div>
+
+  <div id="attachChoiceSheet" class="action-sheet" hidden>
+    <div class="action-label">Add attachment</div>
+    <div class="attach-choice-grid">
+      <button id="btnPickPicture" class="big-choice-btn anim-btn" type="button">
+        <span class="big-choice-title">Photos</span>
+        <span class="big-choice-sub">Up to 10 · PNG, JPG, WEBP, GIF</span>
+      </button>
+
+      <div class="file-choice-col">
+        <button id="btnPickFile" class="big-choice-btn anim-btn" type="button">
+          <span class="big-choice-title">Files</span>
+          <span class="big-choice-sub">1 file · Docs, code &amp; data</span>
+        </button>
+        <div id="formatHint" class="file-formats-caption">
+          PDF, TXT, MD, RTF, TEX, RST, CSV, TSV, JSON, JSON5, JSONL, NDJSON, HTML, HTM, XHTML, JS, TS, CSS, XML, SVG, LOG, YAML, YML, TOML, INI, CFG, CONF, PY, JAVA, KT, KTS, SWIFT, GO, RS, C, CPP, H, HPP, PHP, RB, SH, BAT, PS1, LUA, DART, R, SQL
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="titleModalBackdrop" class="backdrop" hidden></div>
+  <div id="titleModal" class="modal-card" hidden>
+    <div class="modal-title">Rename chat</div>
+    <input id="titleInput" class="modal-input" type="text" maxlength="48" placeholder="Chat title..." />
+    <div class="modal-actions">
+      <button id="btnTitleCancel" class="modal-btn secondary anim-btn" type="button">Cancel</button>
+      <button id="btnTitleSave" class="modal-btn primary anim-btn" type="button">Save</button>
+    </div>
+  </div>
+
+  <div id="apiHelpBackdrop" class="backdrop top-backdrop" hidden></div>
+  <div id="apiHelpModal" class="modal-card top-modal" hidden>
+    <div class="modal-title">How to get a Gemini API Key</div>
+    <div class="help-steps">
+      <p class="setting-sub">1. Open Google AI Studio at <strong>aistudio.google.com</strong> and sign in with your Google account.</p>
+      <p class="setting-sub">2. Click <strong>Get API key</strong> in the menu or dashboard.</p>
+      <p class="setting-sub">3. Create an API key in a new or existing project, then copy it.</p>
+      <p class="setting-sub">4. Paste it into Lumi—your key stays stored locally on this device and isn't included in <strong>Lumi-Data.json</strong> backups.</p>
+    </div>
+    <div class="modal-actions">
+      <button id="btnCloseApiHelp" class="modal-btn primary anim-btn" type="button">Got it!</button>
+    </div>
+  </div>
+
+  <div id="settingsBackdrop" class="backdrop" hidden></div>
+  <div id="settingsModal" class="modal-card modal-settings" hidden>
+    <div class="modal-title">Settings</div>
+
+    <section class="settings-group">
+      <div class="settings-group-title">Connection &amp; AI</div>
+
+      <div class="setting-block">
+        <div class="setting-label-row">
+          <label class="setting-label" for="apiKeyInput">Gemini API Key (Required)</label>
+          <div class="key-tools">
+            <button id="btnToggleKeyVis" class="mini-link-btn" type="button">Show</button>
+            <button id="btnClearKey" class="mini-link-btn danger-link" type="button">Clear</button>
+          </div>
+        </div>
+        <input
+          id="apiKeyInput"
+          class="modal-input"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Paste your AIza... key here"
+        />
+        <div class="setting-sub">
+          Stored locally on this device only (free at aistudio.google.com).
+        </div>
+              <div class="setting-block">
+        <div class="setting-label-row">
+          <label class="setting-label" for="tavilyKeyInput">Tavily API Key (Optional)</label>
+          <div class="key-tools">
+            <button id="btnToggleTavilyVis" class="mini-link-btn" type="button">Show</button>
+            <button id="btnClearTavilyKey" class="mini-link-btn danger-link" type="button">Clear</button>
+          </div>
+        </div>
+        <input
+          id="tavilyKeyInput"
+          class="modal-input"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Optional tvly-... key for web search when asked"
+        />
+        <div class="setting-sub">
+          Optional. Lumi only searches the web when you ask her to—never included in backups.
+        </div>
+      </div>
+      
+        
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Web Search</div>
+          <div id="webSearchStatusText" class="setting-sub">Off (uses standard model knowledge)</div>
+        </div>
+        <button id="btnToggleWebSearch" class="modal-btn secondary anim-btn" type="button">Turn On</button>
+      </div>
+    </section>
+
+    <section class="settings-group">
+      <div class="settings-group-title">Look &amp; Feel</div>
+
+      <div class="setting-block">
+        <label class="setting-label" for="settingsColorInput">Atmosphere Color</label>
+        <div id="settingsColorSwatches" class="color-swatch-row"></div>
+        <div class="custom-color-row">
+          <span class="setting-sub">Custom color</span>
+          <input id="settingsColorInput" class="color-picker-input" type="color" value="#b57cff" />
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Surface Mode</div>
+          <div id="themeStatusText" class="setting-sub">Pixel Obsidian (Dark)</div>
+        </div>
+        <button id="btnToggleTheme" class="modal-btn secondary anim-btn" type="button">Soft Slate</button>
+      </div>
+    </section>
+
+    <section class="settings-group">
+      <div class="settings-group-title">You &amp; Lumi</div>
+
+      <div class="setting-block">
+        <label class="setting-label" for="usernameInput">Your Name</label>
+        <input id="usernameInput" class="modal-input" type="text" maxlength="24" placeholder="Me" />
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">System Prompt</div>
+            <div id="promptStatusSub" class="setting-sub">Default Lumi personality</div>
+          </div>
+          <button id="btnRequestChangePrompt" class="modal-btn secondary anim-btn" type="button">Change Prompt</button>
+        </div>
+
+        <div id="promptConfirmBox" class="confirm-prompt-box" hidden>
+          <div class="confirm-prompt-text">Are you sure you wanna do this?</div>
+          <div class="confirm-prompt-actions">
+            <button id="btnConfirmPromptNo" class="modal-btn secondary anim-btn" type="button">Cancel</button>
+            <button id="btnConfirmPromptYes" class="modal-btn primary anim-btn" type="button">Yes</button>
+          </div>
+        </div>
+
+        <div id="promptEditorWrap" class="prompt-editor-wrap" hidden>
+          <div class="setting-label-row">
+            <label class="setting-label" for="promptEditorInput">Edit System Prompt</label>
+            <button id="btnResetPrompt" class="mini-link-btn" type="button">Reset</button>
+          </div>
+          <textarea id="promptEditorInput" class="modal-textarea" rows="5"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-group">
+      <div class="settings-group-title">Data &amp; Backup</div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Export Lumi-Data.json</div>
+          <div class="setting-sub">Saves chats &amp; preferences—does NOT include your API key.</div>
+        </div>
+        <button id="btnExportData" class="modal-btn secondary anim-btn" type="button">Export</button>
+      </div>
+    </section>
+
+    <div class="modal-actions">
+      <button id="btnSettingsCancel" class="modal-btn secondary anim-btn" type="button">Cancel</button>
+      <button id="btnSettingsSave" class="modal-btn primary anim-btn" type="button">Save</button>
+    </div>
+
+    <div class="settings-credit">Made by DarkMC3381 with the help of AI</div>
+  </div>
+
+  <footer class="composer-wrap">
+    <div id="attachmentBar" class="attachment-bar" hidden></div>
+    <div class="composer">
+      <input id="fileInput" type="file" hidden accept=".pdf,.txt,.md,.csv,.tsv,.json,.json5,.jsonl,.ndjson,.html,.xhtml,.htm,.js,.ts,.css,.xml,.svg,.log,.yaml,.yml,.toml,.ini,.cfg,.conf,.rtf,.tex,.rst,.py,.java,.kt,.kts,.swift,.go,.rs,.c,.cpp,.h,.hpp,.php,.rb,.sh,.bat,.ps1,.lua,.dart,.r,.sql" />
+      <input id="imageInput" type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif,image/*" />
+      <input id="backupImportInput" type="file" hidden accept=".json,application/json" />
+      <button id="btnAttach" class="attach-btn anim-btn" type="button" aria-label="Attach">+</button>
+      <textarea id="promptinput" class="prompt-box" rows="1" placeholder="Ask Lumi..."></textarea>
+      <button id="btnsend" class="send-btn anim-btn" type="button">Send</button>
+    </div>
+  </footer>
+
+  <script src="lumi.js"></script>
+</body>
+</html>
